@@ -4,7 +4,6 @@ module tb_riscv_pipeline;
  always #5 clk=~clk;
  riscv_pipeline_top dut(.clk(clk),.reset(reset));
  initial begin
-  // addi x1,x0,5; addi x2,x1,7; add x3,x1,x2; sw x3,0(x0); lw x4,0(x0); addi x5,x4,1
   dut.imem[0]=32'h00500093;
   dut.imem[1]=32'h00708113;
   dut.imem[2]=32'h002081b3;
