@@ -23,7 +23,6 @@ module riscv_pipeline_top(input clk, input reset);
   wire [31:0] reg_a,reg_b;
   register_file rf(clk,wb_reg_write,rs1,rs2,wb_rd,wb_value,reg_a,reg_b);
 
-  // Immediate formats: I, S, B, U, J
   reg [31:0] imm;
   always @* begin
     case(opcode)
@@ -71,7 +70,6 @@ module riscv_pipeline_top(input clk, input reset);
   wire stall,flush;
   hazard_unit hu(idex_mem_read,idex_rd,rs1,rs2,ex_redirect,stall,flush);
 
-  // Data-memory read is combinational; writes occur on the clock edge.
   wire [31:0] load_data=dmem[exmem_alu_result[9:2]];
   always @(posedge clk) if(exmem_mem_write) dmem[exmem_alu_result[9:2]]<=exmem_store_data;
 
@@ -83,13 +81,11 @@ module riscv_pipeline_top(input clk, input reset);
       exmem_alu_result<=0; exmem_imm<=0; exmem_jump<=0; exmem_store_data<=0; exmem_pc_plus4<=0; exmem_rd<=0; exmem_reg_write<=0; exmem_mem_read<=0; exmem_mem_write<=0; exmem_mem_to_reg<=0; exmem_lui<=0;
       memwb_alu_result<=0; memwb_mem_data<=0; memwb_pc_plus4<=0; memwb_imm<=0; memwb_rd<=0; memwb_reg_write<=0; memwb_mem_to_reg<=0; memwb_jump<=0; memwb_lui<=0;
     end else begin
-      // Fetch: hold PC/IFID for load-use; discard younger instruction after redirect.
       if(!stall) begin
         if(ex_redirect) begin pc<=redirect_pc; ifid_instr<=32'h00000013; ifid_pc<=0; end
         else begin pc<=pc+4; ifid_instr<=fetched_instr; ifid_pc<=pc; end
       end else if(flush) begin ifid_instr<=32'h00000013; end
 
-      // Decode to execute; insert bubble on stall or redirect.
       if(stall||flush) begin
         idex_reg_write<=0; idex_mem_read<=0; idex_mem_write<=0; idex_mem_to_reg<=0; idex_branch<=0; idex_jump<=0; idex_lui<=0;
       end else begin
